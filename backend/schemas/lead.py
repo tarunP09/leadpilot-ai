@@ -1,28 +1,24 @@
-from typing import Optional
+from pydantic import BaseModel, Field
+from typing import Optional, Literal
+from datetime import datetime
 
-from pydantic import BaseModel, EmailStr
-
+LeadStatus = Literal["New", "Contacted", "Hot", "Won", "Lost"]
 
 class LeadCreate(BaseModel):
-    name: str
-    email: EmailStr
+    name: str = Field(min_length=2, max_length=100)
+    company: Optional[str] = None
+    email: Optional[str] = None
     phone: Optional[str] = None
-    status: str = "new"
-    source: Optional[str] = None
-
+    status: LeadStatus = "New"
 
 class LeadUpdate(BaseModel):
-    name: Optional[str] = None
-    email: Optional[EmailStr] = None
+    name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    company: Optional[str] = None
+    email: Optional[str] = None
     phone: Optional[str] = None
-    status: Optional[str] = None
-    source: Optional[str] = None
+    status: Optional[LeadStatus] = None
 
-
-class LeadResponse(BaseModel):
+class LeadResponse(LeadCreate):
     id: str
-    name: str
-    email: EmailStr
-    phone: Optional[str] = None
-    status: str
-    source: Optional[str] = None
+    owner_id: str
+    created_at: datetime
